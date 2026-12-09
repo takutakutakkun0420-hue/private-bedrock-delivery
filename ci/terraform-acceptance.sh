@@ -98,13 +98,13 @@ tf version version || fail "terraform version"
 grep -Fqx "Terraform v${TERRAFORM_VERSION}" "$RUN/version.stdout" || fail "unexpected Terraform version"
 grep -Fqx "on linux_amd64" "$RUN/version.stdout" || fail "unexpected Terraform platform"
 
-tf init init -backend=false -input=false -lockfile=readonly || fail "terraform init"
+tf init init -backend=false -input=false -lockfile=readonly -no-color || fail "terraform init"
 grep -Fq "hashicorp/aws v${AWS_PROVIDER_VERSION}" "$RUN/init.stdout" || fail "init did not install hashicorp/aws ${AWS_PROVIDER_VERSION}"
 
-tf fmt fmt -check -recursive || fail "terraform fmt -check -recursive"
-tf validate validate || fail "terraform validate"
+tf fmt fmt -check -recursive -no-color || fail "terraform fmt -check -recursive"
+tf validate validate -no-color || fail "terraform validate"
 
-tf test test || fail "terraform test"
+tf test test -no-color || fail "terraform test"
 grep -Fqx "Success! 21 passed, 0 failed." "$RUN/test.stdout" || fail "terraform test did not report 21 passed, 0 failed"
 
 # The same command again with machine-readable output: named scenarios and the errored and
