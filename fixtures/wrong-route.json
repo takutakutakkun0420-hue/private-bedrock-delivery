@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "synthetic": true,
+  "receipts": {
+    "endpoint": {
+      "id": "synthetic-endpoint-1",
+      "source": "ec2-inventory",
+      "observed_at": "2026-12-01T10:04:00Z",
+      "data": {
+        "id": "vpce-0123456789abcdef4",
+        "vpc_id": "vpc-0123456789abcdef0",
+        "type": "Interface",
+        "state": "available",
+        "private_dns_enabled": true,
+        "vpc_dns_support": true,
+        "vpc_dns_hostnames": true,
+        "service_name": "com.amazonaws.ap-northeast-1.bedrock-runtime",
+        "security_groups": [
+          "sg-0123456789abcdef2"
+        ],
+        "interfaces": [
+          {
+            "subnet_id": "subnet-0123456789abcde10",
+            "az_id": "apne1-az1",
+            "ipv4": "10.48.11.18"
+          },
+          {
+            "subnet_id": "subnet-0123456789abcde20",
+            "az_id": "apne1-az4",
+            "ipv4": "10.48.12.18"
+          }
+        ]
+      }
+    },
+    "firewall": {
+      "id": "synthetic-firewall-1",
+      "source": "ec2-security-group-rules",
+      "observed_at": "2026-12-01T10:04:00Z",
+      "data": {
+        "id": "sg-0123456789abcdef2",
+        "vpc_id": "vpc-0123456789abcdef0",
+        "ingress": [
+          {
+            "protocol": "tcp",
+            "from_port": 443,
+            "to_port": 443,
+            "source_group_id": "sg-0123456789abcdef1"
+          }
+        ],
+        "egress": []
+      }
+    },
+    "policies": {
+      "id": "synthetic-policies-1",
+      "source": "iam-and-ec2-policy-inventory",
+      "observed_at": "2026-12-01T10:04:00Z",
+      "data": {
+        "role_arn": "arn:aws:iam::123456789012:role/portfolio-demo-workload",
+        "endpoint_id": "vpce-0123456789abcdef4",
+        "role_policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "InvokeThisModelThroughThisEndpoint",
+              "Effect": "Allow",
+              "Action": "bedrock:InvokeModel",
+              "Resource": "arn:aws:bedrock:ap-northeast-1::foundation-model/amazon.titan-embed-text-v2:0",
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceVpce": "vpce-0123456789abcdef4",
+                  "aws:RequestedRegion": "ap-northeast-1"
+                }
+              }
+            },
+            {
+              "Sid": "DenyThisModelAwayFromTheEndpoint",
+              "Effect": "Deny",
+              "Action": "bedrock:InvokeModel",
+              "Resource": "arn:aws:bedrock:ap-northeast-1::foundation-model/amazon.titan-embed-text-v2:0",
+              "Condition": {
+                "StringNotEquals": {
+                  "aws:SourceVpce": "vpce-0123456789abcdef4"
+                }
+              }
+            }
+          ]
+        },
+        "endpoint_policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DedicatedCallerAndModel",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::123456789012:role/portfolio-demo-workload"
+              },
+              "Action": "bedrock:InvokeModel",
+              "Resource": "arn:aws:bedrock:ap-northeast-1::foundation-model/amazon.titan-embed-text-v2:0"
+            }
+          ]
+        }
+      }
+    },
+    "dns": {
+      "id": "synthetic-dns-1",
+      "source": "workload-dns-observer",
+      "observed_at": "2026-12-01T10:04:00Z",
+      "data": {
+        "hostname": "bedrock-runtime.ap-northeast-1.amazonaws.com",
+        "answers": [
+          "10.48.99.12"
+        ],
+        "workload_id": "synthetic-embedding-canary",
+        "probe_id": "synthetic-p001"
+      }
+    },
+    "invocation": {
+      "id": "synthetic-invocation-1",
+      "source": "workload-signed-runtime-probe",
+      "observed_at": "2026-12-01T10:04:13Z",
+      "data": {
+        "hostname": "bedrock-runtime.ap-northeast-1.amazonaws.com",
+        "peer_ipv4": "10.48.12.18",
+        "probe_id": "synthetic-p001",
+        "workload_id": "synthetic-embedding-canary",
+        "tls_verified": true,
+        "region": "ap-northeast-1",
+        "model_id": "amazon.titan-embed-text-v2:0",
+        "role_arn": "arn:aws:iam::123456789012:role/portfolio-demo-workload",
+        "operation": "InvokeModel",
+        "http_status": 200,
+        "aws_request_id": "synthetic-request-1"
+      }
+    }
+  }
+}

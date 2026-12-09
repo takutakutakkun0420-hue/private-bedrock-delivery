@@ -1,0 +1,66 @@
+# Manual acceptance run on a GitHub-hosted Ubuntu runner.
+# Started by hand only. No cloud credentials, no repository secrets, no AWS access.
+name: ci
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  acceptance:
+    name: Python and mocked Terraform acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Require Linux x86_64
+        run: |
+          echo "uname: $(uname -s) $(uname -m); runner: ${RUNNER_OS} ${RUNNER_ARCH}"
+          test "$(uname -s)" = "Linux"
+          test "$(uname -m)" = "x86_64"
+          test "${RUNNER_OS}" = "Linux"
+          test "${RUNNER_ARCH}" = "X64"
+
+      # actions/checkout v7.0.1
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      # actions/setup-python v7.1.0
+      - name: Set up CPython 3.12
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+
+      - name: Record the resolved interpreter
+        env:
+          PYTHON: ${{ steps.python.outputs.python-path }}
+          RESOLVED: ${{ steps.python.outputs.python-version }}
+        run: |
+          echo "setup-python resolved version: ${RESOLVED}"
+          "${PYTHON}" -VV
+
+      - name: Python acceptance
+        env:
+          PYTHON: ${{ steps.python.outputs.python-path }}
+        run: bash ci/python-acceptance.sh
+
+      - name: Toolchain trust (GnuPG, checksums, lock file)
+        run: bash ci/verify-toolchain.sh
+
+      - name: Terraform acceptance (contained, mocked plans)
+        env:
+          PYTHON: ${{ steps.python.outputs.python-path }}
+        run: bash ci/terraform-acceptance.sh
+
+      - name: Working tree unchanged
+        run: |
+          git status --porcelain --untracked-files=all --ignored
+          test -z "$(git status --porcelain --untracked-files=all --ignored)"

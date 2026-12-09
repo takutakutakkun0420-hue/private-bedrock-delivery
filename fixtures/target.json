@@ -1,0 +1,14 @@
+{
+  "region": "ap-northeast-1",
+  "vpc_id": "vpc-0123456789abcdef0",
+  "expected_subnet_ids": [
+    "subnet-0123456789abcde10",
+    "subnet-0123456789abcde20"
+  ],
+  "source_sg": "sg-0123456789abcdef1",
+  "endpoint_sg": "sg-0123456789abcdef2",
+  "endpoint_id": "vpce-0123456789abcdef4",
+  "workload_role_arn": "arn:aws:iam::123456789012:role/portfolio-demo-workload",
+  "workload_id": "synthetic-embedding-canary",
+  "model_id": "amazon.titan-embed-text-v2:0"
+}

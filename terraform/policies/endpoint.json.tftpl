@@ -1,0 +1,10 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "DedicatedCallerAndModel",
+    "Effect": "Allow",
+    "Principal": {"AWS": "${role_arn}"},
+    "Action": "bedrock:InvokeModel",
+    "Resource": "${model_arn}"
+  }]
+}

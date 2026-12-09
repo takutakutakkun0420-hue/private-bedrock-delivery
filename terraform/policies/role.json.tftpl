@@ -1,0 +1,19 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeThisModelThroughThisEndpoint",
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "${model_arn}",
+      "Condition": {"StringEquals": {"aws:SourceVpce": "${endpoint_id}", "aws:RequestedRegion": "${region}"}}
+    },
+    {
+      "Sid": "DenyThisModelAwayFromTheEndpoint",
+      "Effect": "Deny",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "${model_arn}",
+      "Condition": {"StringNotEquals": {"aws:SourceVpce": "${endpoint_id}"}}
+    }
+  ]
+}
